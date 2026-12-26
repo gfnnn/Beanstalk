@@ -112,9 +112,10 @@ const firstMatch = (html, re) => html.match(re)?.[1]
 export function injectSeoHead(html) {
   if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) return html
 
-  const ogUrl   = firstMatch(html, /<meta\s+property=["']og:url["']\s+content=["']([^"']+)["']/i)
-  const ogTitle = firstMatch(html, /<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i)
-  const ogDesc  = firstMatch(html, /<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']/i)
+  // Values end at the closing double quote only: copy can contain apostrophes.
+  const ogUrl   = firstMatch(html, /<meta\s+property=["']og:url["']\s+content="([^"]+)"/i)
+  const ogTitle = firstMatch(html, /<meta\s+property=["']og:title["']\s+content="([^"]+)"/i)
+  const ogDesc  = firstMatch(html, /<meta\s+property=["']og:description["']\s+content="([^"]+)"/i)
 
   const add = []
 
