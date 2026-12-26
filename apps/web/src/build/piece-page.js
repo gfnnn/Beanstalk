@@ -69,6 +69,38 @@ export function wordList(labels) {
     : words.join('')
 }
 
+// Capitalise each word, leaving the rest of it alone ("God's timing" → "God's Timing").
+const titleCase = s => s.replace(/(^|\s)(\S)/g, (_, gap, c) => gap + c.toUpperCase())
+
+/**
+ * The page's <title>, built from the piece's own data:
+ * "Lioness Realism Arm Tattoo · Beansprout".
+ *   - One style only, to stay short: realism when the piece has it (the look
+ *     people search for), otherwise the first style listed.
+ *   - "Body" is left out: the token covers torso, back and chest, so "Body
+ *     Tattoo" tells a searcher nothing. Arm and leg do.
+ *   - A missing style or placement is skipped, and so is any word the piece's
+ *     name already uses.
+ */
+export function pieceSeoTitle(p) {
+  const styles = p.styles || []
+  const style  = styles.includes('realism') ? 'realism' : styles[0]
+  const words  = titleCase(p.title).split(/\s+/)
+  const used   = new Set(words.map(w => w.toLowerCase()))
+  for (const part of [
+    style && styleLabel(style),
+    p.placement && p.placement !== 'body' && placeLabel(p.placement),
+    'Tattoo',
+  ]) {
+    if (!part) continue
+    const fresh = titleCase(part).split(/\s+/)
+    if (fresh.some(w => w !== '&' && used.has(w.toLowerCase()))) continue
+    words.push(...fresh)
+    fresh.forEach(w => used.add(w.toLowerCase()))
+  }
+  return `${words.join(' ')} · ${SITE_NAME}`
+}
+
 const pagerLink = (rel, label, piece) => piece
   ? `<a class="piece-pager-link ${rel}" href="/portfolio/${esc(piece.slug)}/"><span class="piece-pager-dir">${label}</span><span class="piece-pager-title">${esc(piece.title)}</span></a>`
   : '<span class="piece-pager-link is-empty" aria-hidden="true"></span>'
@@ -81,7 +113,7 @@ const pagerLink = (rel, label, piece) => piece
  */
 export function renderPiecePage(p, { prev, next, cssHref = '/src/styles/main.css', jsHref = '/src/js/main.js', securityMeta = '', robotsMeta = '' } = {}) {
   const url     = `${SITE_URL}/portfolio/${p.slug}/`
-  const title   = `${p.title} · ${SITE_NAME}`
+  const title   = pieceSeoTitle(p)
   const desc    = `${altText(p)} — by ${SITE_NAME} at Tiny Knives, Winchester.`
   const ogImage = p.img ? `${SITE_URL}${ogImagePath(p.img)}` : OG_IMAGE
   // Alt for the share image: the piece's own description when it has a photo,
@@ -91,6 +123,9 @@ export function renderPiecePage(p, { prev, next, cssHref = '/src/styles/main.css
   // realism"). No date: most `date` values are import dates, not the day the
   // piece was made — the field only orders the grid.
   const styles  = wordList(p.styles.map(styleLabel))
+
+  // The artist's own words about the piece, when she has supplied some.
+  const about   = p.description?.trim()
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -193,7 +228,8 @@ ${LOADER_MARKUP}
     <div class="piece-detail">
       <p class="page-eyebrow reveal reveal-d1">Portfolio</p>
       <h1 class="piece-title reveal reveal-d2">${esc(p.title)}</h1>
-      <dl class="piece-facts reveal reveal-d2">
+${about ? `      <p class="piece-description reveal reveal-d2">${esc(about)}</p>
+` : ''}      <dl class="piece-facts reveal reveal-d2">
         <div class="piece-fact"><dt>${p.styles.length > 1 ? 'Styles' : 'Style'}</dt><dd>${esc(styles)}</dd></div>
         <div class="piece-fact"><dt>Placement</dt><dd>${esc(placeLabel(p.placement))}</dd></div>
       </dl>

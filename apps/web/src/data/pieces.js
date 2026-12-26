@@ -25,6 +25,9 @@
 //               Sort control flips. `dateKey()` in portfolio-tiles.js turns it into
 //               the numeric sort key. Author this array NEWEST → OLDEST; pieces that
 //               share a date keep the order they're listed in here (stable sort).
+//   description Two or three sentences about the piece, shown on its own page only
+//               (OPTIONAL, COPY). The artist's words: never write or guess them
+//               here. Leave the field out and the page shows nothing in its place.
 //
 // PLACEHOLDER FIELDS (used only until a real photo exists)
 //   tone        Palette swatch class shown behind/while loading: t-moss · t-cream
