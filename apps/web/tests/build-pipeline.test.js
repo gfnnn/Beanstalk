@@ -228,6 +228,11 @@ describe('sitemap + robots generateBundle (production / apex build)', () => {
     }
   })
 
+  it('leaves out the /tattoos/ redirect and the 404 page', () => {
+    expect(sm.source).not.toContain('/tattoos/')
+    expect(sm.source).not.toContain('404')
+  })
+
   it('emits a crawl-allowing robots.txt that advertises the sitemap', () => {
     expect(robots).toBeTruthy()
     expect(robots.source).toContain('Allow: /')

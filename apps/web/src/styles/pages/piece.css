@@ -68,6 +68,13 @@
   color: var(--ink);
   margin: 6px 0 var(--space-4);
 }
+/* Optional: the artist's few sentences about the piece (`description`). */
+.piece-description {
+  max-width: 46ch;
+  margin: 0 0 var(--space-6);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
 /* Style + placement, written out in words: a mono label over a serif value. */
 .piece-facts {
   display: grid;

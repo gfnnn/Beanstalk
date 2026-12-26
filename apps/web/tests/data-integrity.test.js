@@ -73,6 +73,7 @@ describe('portfolio data (pieces.js)', () => {
     p.styles.forEach(s => expect(PORTFOLIO_STYLES, `style "${s}"`).toContain(s))
     expect(PORTFOLIO_PLACEMENTS, `placement "${p.placement}"`).toContain(p.placement)
     expect(PORTFOLIO_GLYPHS, `glyph "${p.glyph}"`).toContain(p.glyph)
+    expect(['undefined', 'string'], 'description is text, or left out').toContain(typeof p.description)
   })
 
   it.each(pieces)('piece $slug supplies w & h whenever img is set (no layout shift)', (p) => {

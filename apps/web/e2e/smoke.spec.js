@@ -74,6 +74,24 @@ test.describe('smoke: the not-found page', () => {
   })
 })
 
+// The old /tattoos/ address (public/tattoos/index.html) must move people on without
+// JavaScript, since that is what a crawler or a script-blocked browser gets.
+test.describe('smoke: the /tattoos/ redirect', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('serves a page and lands on /portfolio/ with JavaScript off', async ({ page }) => {
+    const res = await page.request.get('/tattoos/')
+    expect(res.status()).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('<link rel="canonical" href="https://beansprout.ink/portfolio/">')
+    expect(html).toContain('<a href="/portfolio/">')
+
+    await page.goto('/tattoos/')
+    await expect(page).toHaveURL(/\/portfolio\/$/)
+    await expect(page.locator('.masonry-tile').first()).toBeAttached()
+  })
+})
+
 test.describe('smoke: SEO/static endpoints', () => {
   test('serves a staging-aware robots.txt and matching sitemap', async ({ page }) => {
     const robots = await page.request.get('/robots.txt')
