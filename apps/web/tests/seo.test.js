@@ -64,6 +64,15 @@ describe('injectSeoHead', () => {
     expect(out).toContain('<meta name="twitter:description" content="Fine-line botanical tattoos.">')
   })
 
+  it('mirrors OpenGraph values containing an apostrophe in full', () => {
+    const out = injectSeoHead(page(
+      '<meta property="og:title" content="Roxy\'s work">\n' +
+      '<meta property="og:description" content="Tell me your idea and I\'ll reply personally.">',
+    ))
+    expect(out).toContain('<meta name="twitter:title" content="Roxy\'s work">')
+    expect(out).toContain('<meta name="twitter:description" content="Tell me your idea and I\'ll reply personally.">')
+  })
+
   it('only mirrors twitter tags when the OG source exists', () => {
     const out = injectSeoHead(page('<meta property="og:url" content="https://beansprout.ink/">'))
     expect(out).not.toContain('name="twitter:title"')
