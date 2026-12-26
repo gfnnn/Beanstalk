@@ -91,6 +91,11 @@ tiles link there). These are generated from `pieces.js` by `src/build/piece-page
 file each (whole document, including SEO + nav status, pointing at the hashed main bundle).
 The `slug` field on each piece is the URL segment and must be unique. They're added to the
 sitemap automatically (the `sitemap` plugin appends `/portfolio/<slug>/` for every piece).
+Their `<title>` is composed from the piece's data by `pieceSeoTitle()`, and the optional
+`description` field (the artist's own words) shows on this page only.
+
+**A retired URL** gets a static redirect page in `public/` (see `public/tattoos/index.html`):
+Pages can't send a 301, and a `public/` file stays out of the bundle and the sitemap.
 
 ## SEO structure
 Core SEO is centralised in `src/build/seo.js` and applied at build/dev via two

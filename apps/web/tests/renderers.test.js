@@ -10,7 +10,7 @@ import { renderPortfolioTiles } from '../src/build/portfolio-tiles.js'
 import { renderFlashCards, renderFlashDrop, renderFlashSeason } from '../src/build/flash-cards.js'
 import { renderReplyTime } from '../src/build/business.js'
 import { renderNewsletterInline } from '../src/build/newsletter-inline.js'
-import { renderPiecePage, piecePagesData } from '../src/build/piece-page.js'
+import { renderPiecePage, piecePagesData, pieceSeoTitle } from '../src/build/piece-page.js'
 import { renderTestimonials } from '../src/build/testimonials.js'
 import { testimonials } from '../src/data/testimonials.js'
 import { renderSpecialisms, piecesForStyle } from '../src/build/specialisms.js'
@@ -565,7 +565,8 @@ describe('renderPiecePage', () => {
   it('renders a full HTML document with per-piece SEO', () => {
     const html = renderPiecePage(placeholder, { cssHref: '/x.css', jsHref: '/x.js' })
     expect(html).toContain('<!DOCTYPE html>')
-    expect(html).toContain('<title>Luna moth · Beansprout</title>')
+    expect(html).toContain('<title>Luna Moth Black &amp; Grey Arm Tattoo · Beansprout</title>')
+    expect(html).toContain('<h1 class="piece-title reveal reveal-d2">Luna moth</h1>') // the visible name is unchanged
     expect(html).toContain('<link rel="canonical" href="https://beansprout.ink/portfolio/luna-moth/">')
     expect(html).toContain('content="https://beansprout.ink/portfolio/luna-moth/"') // og:url
     expect(html).toContain('"@type":"BreadcrumbList"')
@@ -620,6 +621,20 @@ describe('renderPiecePage', () => {
     expect(html).toContain('href="/portfolio/"')
   })
 
+  it('shows the artist\'s description, escaped, before the facts', () => {
+    const html = renderPiecePage({ ...withImage, description: ' Two sprigs <b>& a bee</b>. ' })
+    expect(html).toContain('<p class="piece-description reveal reveal-d2">Two sprigs &lt;b&gt;&amp; a bee&lt;/b&gt;.</p>')
+    expect(html.indexOf('piece-description')).toBeGreaterThan(html.indexOf('class="piece-media '))
+    expect(html.indexOf('piece-description')).toBeLessThan(html.indexOf('piece-facts'))
+  })
+
+  it('renders exactly the same page with an empty description as with none', () => {
+    const bare = renderPiecePage(withImage)
+    expect(bare).not.toContain('piece-description')
+    expect(renderPiecePage({ ...withImage, description: '' })).toBe(bare)
+    expect(renderPiecePage({ ...withImage, description: '   ' })).toBe(bare)
+  })
+
   it('never shows the date (most are import dates, not the day the piece was made)', () => {
     const html = renderPiecePage(withImage)
     expect(html).not.toContain(withImage.date)
@@ -646,6 +661,34 @@ describe('renderPiecePage', () => {
     const html = renderPiecePage(odd)
     expect(html).toContain('srcset="/images/tattoos/mouse&amp;hare-400.avif 400w')
     expect(html).not.toMatch(/srcset="[^"]*mouse&hare/) // raw & never reaches an attribute
+  })
+})
+
+describe('pieceSeoTitle (the piece page <title>)', () => {
+  const title = (over) => pieceSeoTitle({ title: 'Lioness', styles: ['black-grey', 'realism'], placement: 'arm', ...over })
+
+  it('is name, one style, placement, "Tattoo", brand, leading with realism when tagged', () => {
+    expect(title()).toBe('Lioness Realism Arm Tattoo · Beansprout')
+    expect(title({ title: 'Whale sharks', styles: ['fine-line', 'dotwork'], placement: 'leg' }))
+      .toBe('Whale Sharks Fine Line Leg Tattoo · Beansprout')
+  })
+
+  it('leaves out "Body", and copes with a missing style or placement', () => {
+    expect(title({ placement: 'body' })).toBe('Lioness Realism Tattoo · Beansprout')
+    expect(title({ placement: undefined })).toBe('Lioness Realism Tattoo · Beansprout')
+    expect(title({ styles: [] })).toBe('Lioness Arm Tattoo · Beansprout')
+    expect(title({ styles: undefined, placement: undefined })).toBe('Lioness Tattoo · Beansprout')
+  })
+
+  it('never repeats a word the name already uses, and keeps an apostrophe\'s "s" lower-case', () => {
+    expect(title({ title: 'Colour arm study', styles: ['colour'] })).toBe('Colour Arm Study Tattoo · Beansprout')
+    expect(title({ title: 'God\'s timing', styles: ['script'], placement: 'leg' })).toBe('God\'s Timing Script Leg Tattoo · Beansprout')
+  })
+
+  it('gives every real piece a unique title of 60 characters or fewer', () => {
+    const titles = pieces.map(pieceSeoTitle)
+    expect(new Set(titles).size).toBe(titles.length)
+    expect(titles.filter(t => t.length > 60)).toEqual([])
   })
 })
 
